@@ -1,3 +1,4 @@
+import { isCronRequest } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { generateWeeklyPostMortem } from '@/lib/ai/groq';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   try {
     const authHeader = req.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!isCronRequest(authHeader)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
