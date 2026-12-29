@@ -1,3 +1,4 @@
+import { isCronRequest } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   try {
     const authHeader = req.headers.get('authorization');
-    const isCron = authHeader === `Bearer ${process.env.CRON_SECRET}`;
+    const isCron = isCronRequest(authHeader);
     
     let userId: string | null = null;
     

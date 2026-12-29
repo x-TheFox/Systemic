@@ -1,3 +1,4 @@
+import { isCronRequest } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
@@ -11,7 +12,7 @@ interface DedupeResult {
 
 export async function POST(req: Request): Promise<NextResponse<DedupeResult | { error: string }>> {
   const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCronRequest(authHeader)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
